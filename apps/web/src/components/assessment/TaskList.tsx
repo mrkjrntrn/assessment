@@ -1,6 +1,6 @@
 import type { Priority, Task } from "@/api/tasks";
 import { deleteTask } from "@/api/tasks";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 interface TaskListProps {
   tasks: Task[];
@@ -18,7 +18,9 @@ function TaskList({
   const [sortBy, setSortBy] = useState<"date" | "priority" | "title">("date");
   const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
 
-  const filteredAndSortedTasks: Task[] = tasks
+  const filteredAndSortedTasks: Task[] = useMemo(()=>{
+    console.log("🔥 Expensive sort operation running!"); // This will log too frequently
+    return tasks
     .filter(
       (task) =>
         task.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -26,7 +28,6 @@ function TaskList({
           task.description.toLowerCase().includes(searchTerm.toLowerCase()))
     )
     .sort((a, b) => {
-      console.log("🔥 Expensive sort operation running!"); // This will log too frequently
       if (sortBy === "date") {
         return (
           new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
@@ -38,6 +39,7 @@ function TaskList({
       }
       return a.title.localeCompare(b.title);
     });
+  }, [tasks, searchTerm, sortBy]);
 
   const handleTaskClick = (taskId: number) => {
     setSelectedTaskId(taskId);

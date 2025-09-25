@@ -69,7 +69,7 @@ export const seedAssessmentData = async () => {
 };
 
 // If run directly
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.main) {
   await seedAssessmentData();
   process.exit(0);
 }

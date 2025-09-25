@@ -26,7 +26,8 @@ export const createTasksTable = async () => {
 };
 
 // If run directly
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.main) {
   await createTasksTable();
   process.exit(0);
 }
+

@@ -1,5 +1,5 @@
 import type { Task } from "@/api/tasks";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 interface TaskStatsProps {
   tasks: Task[];
@@ -8,7 +8,8 @@ interface TaskStatsProps {
 function TaskStats({ tasks }: TaskStatsProps) {
   const [updateTime, setUpdateTime] = useState<number>(Date.now());
 
-  const stats = {
+  const stats = useMemo(()=>{
+    return {
     total: tasks.length,
     completed: tasks.filter((t: Task) => t.completed).length,
     pending: tasks.filter((t: Task) => !t.completed).length,
@@ -18,6 +19,7 @@ function TaskStats({ tasks }: TaskStatsProps) {
     overdueCount: calculateOverdueTasks(tasks),
     averageCompletionTime: calculateAverageCompletionTime(tasks),
   };
+  }, [tasks]);
 
   function calculateOverdueTasks(taskList: Task[]): number {
     console.log("🔥 Calculating overdue tasks..."); // This will log too frequently
@@ -49,6 +51,8 @@ function TaskStats({ tasks }: TaskStatsProps) {
     const timer = setInterval(() => {
       setUpdateTime(Date.now());
     }, 1000);
+
+    return () => clearInterval(timer);
   }, []);
 
   return (

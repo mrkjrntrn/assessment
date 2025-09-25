@@ -25,19 +25,42 @@ export type NewTask = {
 export type TaskFilters = {
   priority?: Priority;
   category?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+  sortBy?: "title" | "priority" | "due_date";
+  sortOrder?: "asc" | "desc";
+};
+
+export type PaginatedTasksResponse = {
+  data: Task[];
+  pagination: {
+    currentPage: number;
+    totalPages: number;
+    totalItems: number;
+    itemsPerPage: number;
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+  };
 };
 
 export const fetchTasks = async (
   filters: TaskFilters = {}
-): Promise<Task[]> => {
-  const queryParams = new URLSearchParams(filters).toString();
-  const url = queryParams
-    ? `${API_URL}/tasks?${queryParams}`
+): Promise<PaginatedTasksResponse> => {
+  // Convert filters to string, skipping undefined/null
+  const params = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") {
+      params.append(key, String(value));
+    }
+  });
+  const url = params.toString()
+    ? `${API_URL}/tasks?${params}`
     : `${API_URL}/tasks`;
 
   const response = await fetch(url);
   if (!response.ok) throw new Error("Failed to fetch tasks");
-  return response.json() as Promise<Task[]>;
+  return response.json() as Promise<PaginatedTasksResponse>;
 };
 
 export const createTask = async (task: NewTask): Promise<Task> => {
